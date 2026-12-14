@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Interaktif · Servis Ulang</title>
+  <meta name="description" content="Pilih barangmu yang rusak, lihat tukang terdekat dan berapa yang kamu hemat kalau diservis." />
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --green:#15803d; --green-d:#0b3d1f; --soft:#dcfce7; --orange:#ea580c; --orange-s:#ffedd5; --ink:#14211a; --muted:#5b6b62; --line:#e3e9e5; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink); background: linear-gradient(170deg,#ecfdf3 0%,#fff 50%,#fff7ed 100%); min-height: 100vh; line-height: 1.55; }
+    a { color: inherit; }
+    .wrap { width: min(1040px, 92%); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.2rem; text-decoration: none; }
+    .brand b { color: var(--green); font-weight: 800; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 2px solid transparent; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; transition: .15s; }
+    .btn:focus-visible, .choice:focus-visible, textarea:focus-visible { outline: 3px solid #86efac; outline-offset: 2px; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: #116530; }
+    .btn-ghost { background: var(--soft); color: var(--green); }
+    .btn-orange { background: var(--orange); color: #fff; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+    .lead { color: var(--muted); font-size: 1.05rem; margin-top: 10px; max-width: 56ch; }
+    .stage { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 40px; align-items: center; margin: 28px 0 56px; }
+    .player { position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 28px; overflow: hidden; background: var(--green-d); box-shadow: 0 30px 60px rgba(20,33,26,.25); }
+    .player video { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--green-d); }
+    .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 22px; background: linear-gradient(rgba(11,61,31,.55), rgba(11,61,31,.96) 45%); color: #fff; }
+    .overlay[hidden] { display: none; }
+    .overlay h3 { font-size: 1.35rem; line-height: 1.2; }
+    .overlay .choices { margin-top: 6px; }
+    .play-big { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; width: 84px; height: 84px; border-radius: 50%; background: rgba(255,255,255,.95); border: 0; cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+    .play-big[hidden] { display: none; }
+    .side h2 { font-size: 1.6rem; line-height: 1.15; font-weight: 800; }
+    .side p { color: var(--muted); margin-top: 6px; }
+    .choices { display: grid; gap: 10px; margin-top: 18px; }
+    .choice { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 18px; border-radius: 18px; border: 2px solid var(--line); background: #fff; font: inherit; color: var(--ink); text-align: left; cursor: pointer; transition: .15s; }
+    .choice:hover { border-color: var(--green); }
+    .choice.active { border-color: var(--green); background: var(--soft); }
+    .choice svg { flex: none; }
+    .choice b { display: block; font-size: 1.05rem; }
+    .choice small { color: var(--muted); font-size: .88rem; }
+    .overlay .choice { min-height: 52px; padding: 8px 14px; background: rgba(255,255,255,.96); border-color: transparent; }
+    .overlay .choice small { display: none; }
+    .after { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .note { font-size: .82rem; color: var(--muted); margin-top: 14px; }
+    .feedback { background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: 28px; box-shadow: 0 12px 30px rgba(20,33,26,.06); margin-bottom: 48px; }
+    .feedback h2 { font-size: 1.5rem; font-weight: 800; }
+    .feedback > p { color: var(--muted); margin-top: 4px; }
+    .q { margin-top: 20px; }
+    .q > span { display: block; font-weight: 700; margin-bottom: 8px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--line); background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    .pill[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+    textarea { width: 100%; min-height: 96px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 16px; font: inherit; font-size: 16px; resize: vertical; }
+    .preview { margin-top: 18px; background: #f4f8f5; border-radius: 16px; padding: 14px 16px; white-space: pre-wrap; font-size: .95rem; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .status { margin-top: 10px; font-weight: 700; color: var(--green); min-height: 1.5em; }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 0 36px; }
+    @media (max-width: 760px) {
+      .stage { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+      .player { max-width: 380px; margin: 0 auto; }
+      .side h2 { font-size: 1.35rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34" /><span>Servis<b>Ulang</b></span></a>
+      <a class="btn btn-ghost" href="../">Buka website</a>
+    </header>
+
+    <h1>Barang rusak? Pilih barangmu, lihat berapa yang kamu hemat.</h1>
+    <p class="lead">Video demo interaktif: tonton intronya, lalu pilih barang yang rusak. Videonya menunjukkan tukang terdekat dan hitungan hemat untuk barang itu.</p>
+
+    <section class="stage">
+      <div class="player" id="player">
+        <video id="vid" src="video/intro.mp4" poster="video/intro.jpg" playsinline preload="metadata" controls></video>
+        <button class="play-big" id="playBig" aria-label="Putar video intro">
+          <svg width="34" height="34" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#15803d" /></svg>
+        </button>
+        <div class="overlay" id="overlay" hidden>
+          <h3 id="overlayTitle">Barang apa yang mau kamu servis?</h3>
+          <div class="choices" id="overlayChoices"></div>
+        </div>
+      </div>
+
+      <div class="side">
+        <h2>Pilih alur demo</h2>
+        <p>Barang apa yang lagi rusak di rumahmu?</p>
+        <div class="choices" id="sideChoices"></div>
+        <div class="after">
+          <a class="btn btn-primary" href="../#cari">Coba di website</a>
+          <button class="btn btn-ghost" id="replayIntro">Putar intro lagi</button>
+        </div>
+        <p class="note">Angka hemat adalah perkiraan dari kalkulator Servis Ulang. Data tukang masih contoh (prototipe tugas kuliah).</p>
+      </div>
+    </section>
+
+    <section class="feedback" id="feedback">
+      <h2>Bagaimana pengalamanmu?</h2>
+      <p>Jawab singkat, lalu salin dan tempel sebagai balasan di postingan Threads Servis Ulang. Feedback-mu dihitung untuk menentukan produk terbaik kelompok kami.</p>
+
+      <div class="q">
+        <span>Seberapa berguna Servis Ulang buat kamu?</span>
+        <div class="pills" id="rating" role="group" aria-label="Nilai 1 sampai 5"></div>
+      </div>
+      <div class="q">
+        <span>Fitur yang paling membantu (boleh lebih dari satu)</span>
+        <div class="pills" id="features" role="group" aria-label="Fitur"></div>
+      </div>
+      <div class="q">
+        <label for="saran"><span>Apa yang masih membingungkan, atau fitur apa yang kamu mau?</span></label>
+        <textarea id="saran" placeholder="Contoh: pengen ada tukang servis HP juga, atau bisa lihat ulasan tukangnya"></textarea>
+      </div>
+
+      <div class="preview" id="preview" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn btn-orange" id="copyBtn">Salin feedback untuk Threads</button>
+        <a class="btn btn-ghost" id="threadsLink" href="https://www.threads.com/" target="_blank" rel="noopener">Buka postingan Threads</a>
+      </div>
+      <div class="status" id="status"></div>
+    </section>
+  </div>
+  <footer>Servis Ulang · Tugas Kelompok 4 – Lab Pemrograman · Daffa Nugraha Putra (12010223140003) · Video dibuat dengan Remotion</footer>
+
+  <script>
+  {
+    // Link postingan Threads Servis Ulang (diisi setelah diposting)
+    const THREADS_URL = "";
+
+    const ITEMS = [
+      { key: "kipas", name: "Kipas angin", sub: "Tidak mau berputar", color: "#22c55e",
+        icon: '<svg width="40" height="40" viewBox="0 0 24 24"><circle cx="12" cy="10" r="8" fill="none" stroke="#15803d" stroke-width="2"/><path d="M12 10c-1-4 1-5 2-4s0 3-2 4zm0 0c4-1 5 1 4 2s-3 0-4-2zm0 0c1 4-1 5-2 4s0-3 2-4zm0 0c-4 1-5-1-4-2s3 0 4 2z" fill="#22c55e"/><path d="M12 18v3M8 21h8" stroke="#475569" stroke-width="2" stroke-linecap="round"/></svg>' },
+      { key: "sepatu", name: "Sepatu", sub: "Sol lepas / jebol", color: "#fb923c",
+        icon: '<svg width="40" height="40" viewBox="0 0 24 24"><path d="M2 16V8c4 0 6 2 10 4l8 2c2 .5 2 2.5.5 3H2z" fill="#fb923c"/><path d="M2 18h19" stroke="#9a3412" stroke-width="2"/></svg>' },
+      { key: "jam", name: "Jam", sub: "Mesin mati", color: "#14211a",
+        icon: '<svg width="40" height="40" viewBox="0 0 24 24"><rect x="9" y="1" width="6" height="5" rx="1.5" fill="#475569"/><rect x="9" y="18" width="6" height="5" rx="1.5" fill="#475569"/><circle cx="12" cy="12" r="7" fill="#fff" stroke="#14211a" stroke-width="2"/><path d="M12 12V8M12 12l3 2" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/></svg>' },
+    ];
+    const FEATURES = ["Cari tukang terdekat", "Perkiraan biaya", "Peta tukang", "Hitung Perbandingan", "Pesan & chat WhatsApp"];
+
+    const $ = (s) => document.querySelector(s);
+    const vid = $("#vid"), overlay = $("#overlay"), playBig = $("#playBig");
+    let current = "intro";
+    const state = { rating: 0, features: new Set(), watched: [] };
+
+    const choiceHTML = (it) => `<button class="choice" data-key="${it.key}">${it.icon}<span><b>${it.name}</b><small>${it.sub}</small></span></button>`;
+    $("#sideChoices").innerHTML = ITEMS.map(choiceHTML).join("");
+    $("#overlayChoices").innerHTML = ITEMS.map(choiceHTML).join("");
+
+    function play(key) {
+      current = key;
+      overlay.hidden = true;
+      playBig.hidden = true;
+      vid.src = `video/${key}.mp4`;
+      vid.poster = key === "intro" ? "video/intro.jpg" : "";
+      const p = vid.play();
+      if (p && p.catch) p.catch(() => { playBig.hidden = false; });
+      document.querySelectorAll(".choice").forEach((b) => b.classList.toggle("active", b.dataset.key === key));
+      if (key !== "intro" && !state.watched.includes(key)) state.watched.push(key);
+      renderPreview();
+      if (window.matchMedia("(max-width: 760px)").matches) $("#player").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    document.addEventListener("click", (e) => {
+      const c = e.target.closest(".choice");
+      if (c) play(c.dataset.key);
+    });
+    playBig.addEventListener("click", () => { playBig.hidden = true; vid.play().catch(() => { playBig.hidden = false; }); });
+    vid.addEventListener("play", () => { playBig.hidden = true; overlay.hidden = true; });
+    vid.addEventListener("ended", () => {
+      $("#overlayTitle").textContent = current === "intro" ? "Barang apa yang mau kamu servis?" : "Coba barang lain, atau kasih feedback di bawah";
+      overlay.hidden = false;
+    });
+    $("#replayIntro").addEventListener("click", () => play("intro"));
+
+    // Feedback
+    $("#rating").innerHTML = [1, 2, 3, 4, 5].map((n) => `<button class="pill" aria-pressed="false" data-r="${n}">${n}</button>`).join("");
+    $("#features").innerHTML = FEATURES.map((f, i) => `<button class="pill" aria-pressed="false" data-f="${i}">${f}</button>`).join("");
+    $("#rating").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-r]"); if (!b) return;
+      state.rating = +b.dataset.r;
+      document.querySelectorAll("[data-r]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.r === state.rating)));
+      renderPreview();
+    });
+    $("#features").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-f]"); if (!b) return;
+      const f = FEATURES[+b.dataset.f];
+      state.features.has(f) ? state.features.delete(f) : state.features.add(f);
+      b.setAttribute("aria-pressed", String(state.features.has(f)));
+      renderPreview();
+    });
+    $("#saran").addEventListener("input", renderPreview);
+
+    function feedbackText() {
+      const names = state.watched.map((k) => ITEMS.find((i) => i.key === k).name.toLowerCase());
+      const lines = ["Feedback Servis Ulang"];
+      lines.push(`Nilai: ${state.rating ? state.rating + "/5" : "-"}`);
+      if (names.length) lines.push(`Demo yang dicoba: ${names.join(", ")}`);
+      lines.push(`Paling membantu: ${state.features.size ? [...state.features].join(", ") : "-"}`);
+      const s = $("#saran").value.trim();
+      lines.push(`Saran: ${s || "-"}`);
+      return lines.join("\n");
+    }
+    function renderPreview() { $("#preview").textContent = feedbackText(); }
+    renderPreview();
+
+    if (THREADS_URL) $("#threadsLink").href = THREADS_URL;
+
+    $("#copyBtn").addEventListener("click", async () => {
+      const text = feedbackText();
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        try {
+          const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+          ok = document.execCommand("copy"); t.remove();
+        } catch (e2) { ok = false; }
+      }
+      $("#status").textContent = ok ? "Tersalin! Tempel sebagai balasan di postingan Threads Servis Ulang." : "Gagal menyalin otomatis. Blok teks di atas lalu salin manual.";
+    });
+  }
+  </script>
+</body>
+</html>
