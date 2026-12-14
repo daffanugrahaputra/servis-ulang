@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Servis Ulang – Cari Tukang Reparasi Terdekat</title>
+  <meta name="description" content="Servis Ulang menghubungkan pemilik barang rusak dengan tukang reparasi lokal. Perbaiki, jangan buang." />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ===== NAVBAR ===== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#beranda" class="brand">
+        <img src="assets/logo.svg" alt="" width="36" height="36" />
+        <span>Servis<b>Ulang</b></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu">☰</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="#cari">Cari Tukang</a>
+        <a href="#peta">Peta</a>
+        <a href="#hitung">Hitung Perbandingan</a>
+        <a href="#pesanan">Pesanan Saya <span class="badge" id="orderBadge">0</span></a>
+        <a href="#mitra" class="btn btn-outline btn-sm">Daftar Jadi Tukang</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="beranda">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <span class="pill">♻️ Perbaiki, jangan buang</span>
+          <h1>Barang rusak? <span class="hl">Servis ulang</span> saja.</h1>
+          <p>Sepatu jebol, tas sobek, kipas mati, jam berhenti, radio lama tak bersuara. Temukan tukang reparasi di dekatmu, lihat perkiraan biayanya, lalu pesan langsung dari sini.</p>
+          <div class="hero-cta">
+            <a href="#cari" class="btn btn-primary">📷 Foto Barang Rusak</a>
+            <a href="#hitung" class="btn btn-ghost">Hitung Penghematan →</a>
+          </div>
+          <div class="stats">
+            <div><strong id="statTukang">0</strong><span>tukang terdaftar</span></div>
+            <div><strong id="statKategori">0</strong><span>jenis barang</span></div>
+            <div><strong id="statSampah">0 kg</strong><span>sampah dicegah</span></div>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <img src="assets/hero.svg" alt="" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CARA KERJA ===== -->
+    <section class="section how">
+      <div class="container">
+        <h2 class="section-title">Cara Kerja</h2>
+        <div class="steps">
+          <div class="step"><span>1</span><h3>Foto barangnya</h3><p>Unggah foto barang yang rusak dan pilih jenis barangnya.</p></div>
+          <div class="step"><span>2</span><h3>Lihat saran tukang</h3><p>Kami urutkan tukang dari yang terdekat, lengkap dengan perkiraan biaya.</p></div>
+          <div class="step"><span>3</span><h3>Pesan jasa</h3><p>Pilih jadwal, antar sendiri atau minta dijemput tukang keliling.</p></div>
+          <div class="step"><span>4</span><h3>Hemat & kurangi sampah</h3><p>Barang awet lagi, dompet aman, bumi lebih bersih.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CARI TUKANG ===== -->
+    <section class="section" id="cari">
+      <div class="container">
+        <h2 class="section-title">Cari Tukang untuk Barangmu</h2>
+        <p class="section-sub">Unggah foto, pilih jenis barang dan kerusakannya, lalu sistem menyarankan tukang terdekat.</p>
+
+        <form class="card search-card" id="searchForm">
+          <label class="upload" id="uploadBox">
+            <input type="file" id="photoInput" accept="image/*" capture="environment" hidden />
+            <div class="upload-empty" id="uploadEmpty">
+              <div class="upload-icon">📷</div>
+              <strong>Klik untuk memotret / unggah foto</strong>
+              <small>JPG atau PNG, opsional</small>
+            </div>
+            <img id="photoPreview" alt="Pratinjau foto barang" hidden />
+          </label>
+
+          <div class="search-fields">
+            <div class="field">
+              <label for="categorySelect">Jenis barang</label>
+              <select id="categorySelect" required></select>
+            </div>
+            <div class="field">
+              <label for="damageSelect">Kerusakan</label>
+              <select id="damageSelect" required></select>
+            </div>
+            <div class="field">
+              <label>Lokasi kamu</label>
+              <div class="loc-row">
+                <span id="locText" class="loc-text">📍 Jakarta Pusat (default)</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="locBtn">Pakai lokasiku</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">🔍 Cari Tukang Terdekat</button>
+          </div>
+        </form>
+
+        <div id="resultArea" class="result-area" hidden>
+          <div class="estimate card" id="estimateBox"></div>
+          <div class="toolbar">
+            <h3 id="resultTitle">Tukang yang disarankan</h3>
+            <select id="sortSelect" aria-label="Urutkan">
+              <option value="jarak">Urutkan: Terdekat</option>
+              <option value="rating">Urutkan: Rating tertinggi</option>
+              <option value="harga">Urutkan: Termurah</option>
+            </select>
+          </div>
+          <div class="grid" id="tukangList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PETA ===== -->
+    <section class="section alt" id="peta">
+      <div class="container">
+        <h2 class="section-title">Peta Tukang Reparasi</h2>
+        <p class="section-sub">Semua tukang yang terdaftar. Klik penanda untuk melihat detail dan memesan.</p>
+        <div class="chips" id="mapFilter"></div>
+        <div id="map" class="map card"></div>
+      </div>
+    </section>
+
+    <!-- ===== HITUNG PERBANDINGAN ===== -->
+    <section class="section" id="hitung">
+      <div class="container">
+        <h2 class="section-title">Hitung Perbandingan</h2>
+        <p class="section-sub">Bandingkan biaya dan sampah yang dihemat jika barang <b>diperbaiki</b> dibanding <b>membeli baru</b>.</p>
+
+        <div class="calc">
+          <form class="card calc-form" id="calcForm">
+            <div class="field">
+              <label for="calcCategory">Jenis barang</label>
+              <select id="calcCategory"></select>
+            </div>
+            <div class="field">
+              <label for="calcRepair">Biaya perbaikan (Rp)</label>
+              <input type="number" id="calcRepair" min="0" step="1000" required />
+            </div>
+            <div class="field">
+              <label for="calcNew">Harga barang baru (Rp)</label>
+              <input type="number" id="calcNew" min="0" step="1000" required />
+            </div>
+            <div class="field">
+              <label for="calcWeight">Berat barang (kg)</label>
+              <input type="number" id="calcWeight" min="0" step="0.05" required />
+            </div>
+            <div class="field">
+              <label for="calcLife">Perbaikan menambah umur pakai (tahun)</label>
+              <input type="number" id="calcLife" min="0" step="0.5" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Hitung</button>
+          </form>
+
+          <div class="card calc-result" id="calcResult">
+            <p class="muted">Isi formulir lalu tekan <b>Hitung</b> untuk melihat hasilnya.</p>
+          </div>
+        </div>
+        <p class="note">* Angka emisi CO₂ dan sampah adalah perkiraan kasar untuk edukasi, bukan hasil pengukuran resmi.</p>
+      </div>
+    </section>
+
+    <!-- ===== PESANAN SAYA ===== -->
+    <section class="section alt" id="pesanan">
+      <div class="container">
+        <h2 class="section-title">Pesanan Saya</h2>
+        <p class="section-sub">Pesanan disimpan di browser ini (localStorage).</p>
+        <div id="orderList" class="orders"></div>
+      </div>
+    </section>
+
+    <!-- ===== DAFTAR MITRA ===== -->
+    <section class="section" id="mitra">
+      <div class="container mitra">
+        <div>
+          <h2 class="section-title left">Kamu tukang reparasi?</h2>
+          <p>Banyak tukang reparasi keliling kehilangan pelanggan karena tidak terlihat secara daring. Daftarkan dirimu gratis supaya muncul di peta Servis Ulang.</p>
+          <ul class="checks">
+            <li>Muncul di peta dan hasil pencarian</li>
+            <li>Terima pesanan langsung dari pelanggan sekitar</li>
+            <li>Tanpa biaya pendaftaran</li>
+          </ul>
+        </div>
+        <form class="card" id="mitraForm">
+          <div class="field"><label for="mName">Nama usaha / nama tukang</label><input id="mName" required placeholder="cth. Pak Budi Servis Kipas" /></div>
+          <div class="field"><label for="mArea">Area / alamat</label><input id="mArea" required placeholder="cth. Pasar Senen, Jakarta Pusat" /></div>
+          <div class="field"><label for="mPhone">No. WhatsApp</label><input id="mPhone" required pattern="[0-9+ ]{9,16}" placeholder="08xxxxxxxxxx" /></div>
+          <div class="field">
+            <label>Keahlian</label>
+            <div class="check-grid" id="mSkills"></div>
+          </div>
+          <label class="inline"><input type="checkbox" id="mKeliling" /> Saya tukang keliling (bisa datang ke rumah)</label>
+          <p class="muted small">Lokasimu di peta diambil dari lokasi yang sedang dipilih di bagian “Cari Tukang”.</p>
+          <button class="btn btn-primary btn-block" type="submit">Daftar Sekarang</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand"><img src="assets/logo.svg" alt="" width="28" height="28" /><span>Servis<b>Ulang</b></span></div>
+      <p>Tugas Kelompok 4 – Lab Pemrograman · Dibuat oleh <b>Daffa Nugraha Putra</b> (12010223140003)</p>
+      <p class="muted small">Data tukang pada website ini adalah data contoh (dummy).</p>
+    </div>
+  </footer>
+
+  <!-- ===== MODAL PEMESANAN ===== -->
+  <div class="modal" id="bookingModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+      <button class="modal-close" id="modalClose" aria-label="Tutup">×</button>
+      <h3 id="bookingTitle">Pesan Jasa</h3>
+      <div id="bookingInfo" class="booking-info"></div>
+      <form id="bookingForm">
+        <div class="field"><label for="bName">Nama kamu</label><input id="bName" required /></div>
+        <div class="field"><label for="bPhone">No. HP</label><input id="bPhone" required pattern="[0-9+ ]{9,16}" /></div>
+        <div class="field-row">
+          <div class="field"><label for="bItem">Barang</label><select id="bItem" required></select></div>
+          <div class="field"><label for="bDate">Tanggal</label><input type="date" id="bDate" required /></div>
+        </div>
+        <div class="field">
+          <label>Metode</label>
+          <div class="radio-row">
+            <label class="inline"><input type="radio" name="bMethod" value="Antar sendiri" checked /> Antar sendiri</label>
+            <label class="inline" id="pickupOpt"><input type="radio" name="bMethod" value="Dijemput tukang" /> Dijemput tukang (+Rp10.000)</label>
+          </div>
+        </div>
+        <div class="field"><label for="bNote">Catatan kerusakan</label><textarea id="bNote" rows="2" placeholder="cth. sol depan lepas, kipas tidak mau berputar"></textarea></div>
+        <button class="btn btn-primary btn-block" type="submit">Konfirmasi Pesanan</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
